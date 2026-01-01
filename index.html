@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Supreme Master v3200.0</title>
+    <style>
+        :root { --gold: #f3ba2f; --bg: #0b0e11; --card: #1e2329; --green: #0ecb81; }
+        body { font-family: sans-serif; background: var(--bg); color: #fff; margin: 0; padding: 10px; padding-bottom: 90px; }
+        .container { width: 95%; max-width: 500px; margin: auto; }
+        .card { background: var(--card); padding: 15px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #333; position: relative; }
+        input, select, button { width: 100%; padding: 12px; margin: 5px 0; border-radius: 8px; border: 1px solid #444; background: #2b3139; color: #fff; box-sizing: border-box; }
+        button { cursor: pointer; border: none; font-weight: bold; }
+        .buy-btn { background: var(--green) !important; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(14, 203, 129, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(14, 203, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(14, 203, 129, 0); } }
+        .tab-bar { display: flex; gap: 5px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .tab-btn { flex: 0 0 90px; padding: 10px; background: #333; border-radius: 5px; cursor: pointer; font-size: 11px; text-align: center; }
+        .active { background: var(--gold); color: #000; }
+        .hidden { display: none !important; }
+        .wa-float { position: fixed; bottom: 20px; right: 20px; background: #25d366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 25px; box-shadow: 0 4px 10px #000; z-index: 1000; }
+        .toggle-eye { position: absolute; right: 15px; top: 22px; cursor: pointer; color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<a id="wa-link" href="#" class="wa-float" target="_blank">💬</a>
+
+<div id="auth-ui" class="container">
+    <div id="login-box" class="card">
+        <h2 style="color:var(--gold)">Login</h2>
+        <input type="email" id="l-email" placeholder="Email">
+        <div style="position:relative;"><input type="password" id="l-pass" placeholder="Password"><span class="toggle-eye" onclick="tgl('l-pass')">👁️</span></div>
+        <button onclick="auth('login')" style="background:var(--gold); color:#000;">SIGN IN</button>
+        <p onclick="view('signup')" style="text-align:center; font-size:12px; color:var(--gold); cursor:pointer;">Register New Account</p>
+        <p onclick="view('forgot')" style="text-align:center; font-size:12px; color:#aaa; cursor:pointer;">Forgot Password?</p>
+    </div>
+
+    <div id="signup-box" class="card hidden">
+        <h2>Register</h2>
+        <input id="s-name" placeholder="Full Name">
+        <input id="s-email" placeholder="Email">
+        <div style="position:relative;"><input type="password" id="s-pass" placeholder="Password"><span class="toggle-eye" onclick="tgl('s-pass')">👁️</span></div>
+        <select id="s-q"><option value="">Security Question</option><option>First Pet Name?</option><option>Your Birth City?</option></select>
+        <input id="s-a" placeholder="Security Answer">
+        <button onclick="auth('signup')" style="background:var(--gold); color:#000;">CREATE ACCOUNT</button>
+        <p onclick="view('login')" style="text-align:center; cursor:pointer; font-size:12px;">Back to Login</p>
+    </div>
+
+    <div id="forgot-box" class="card hidden">
+        <h2>Recovery</h2>
+        <div id="f1"><input id="f-email" placeholder="Email"><button onclick="getQ()">VERIFY</button></div>
+        <div id="f2" class="hidden"><p id="disp-q" style="color:var(--gold)"></p><input id="f-a" placeholder="Answer"><button onclick="recov()">SHOW PASSWORD</button></div>
+        <p onclick="view('login')" style="text-align:center; cursor:pointer; font-size:12px;">Back</p>
+    </div>
+</div>
+
+<div id="merchant-dash" class="container hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>Balance: <b id="m-bal">0.00</b><br><small id="m-kyc" style="color:var(--gold)"></small></div>
+        <button onclick="logout()" style="width:auto; padding:5px 15px; background:#444;">Logout</button>
+    </div>
+
+    <div id="kyc-section" class="card hidden" style="border: 2px solid var(--gold);">
+        <h3 style="margin:0; color:var(--gold);">KYC Verification</h3>
+        <p style="font-size:11px; margin:5px 0;">Required to Post Ads or Trade</p>
+        <select id="k-type"><option>National ID</option><option>Passport</option><option>Driver License</option></select>
+        <input id="k-num" placeholder="Document Number">
+        <button onclick="submitKYC()" style="background:var(--gold); color:#000;">SUBMIT KYC</button>
+    </div>
+
+    <div class="tab-bar">
+        <div class="tab-btn active" onclick="tab(0)">MARKET</div>
+        <div class="tab-btn" onclick="tab(1)">DEPOSIT</div>
+        <div class="tab-btn" onclick="tab(4)">WITHDRAW</div>
+        <div class="tab-btn" onclick="tab(2)">POST AD</div>
+        <div class="tab-btn" onclick="tab(5)" style="background:var(--gold); color:#000;">GUIDE</div>
+    </div>
+
+    <div id="tab0"><div id="market-list"></div></div>
+    
+    <div id="tab2" class="hidden">
+        <div class="card">
+            <h3>Post Selling Advertisement</h3>
+            <p style="font-size:11px; color:#aaa;">Choose the asset you want to sell and your rate.</p>
+            <select id="p-coin"></select>
+            <input type="number" id="p-rate" placeholder="Your Exchange Rate">
+            <button onclick="postAd()" style="background:var(--green); color:#fff;">PUBLISH MY AD</button>
+        </div>
+    </div>
+
+    <div id="tab1" class="hidden"><div class="card"><h3>Deposit</h3><select id="c-sel" onchange="updA()"></select><div id="a-box" style="font-size:11px; color:var(--gold); padding:10px; background:#000; margin-bottom:10px;"></div><input type="number" id="d-amt" placeholder="Amount Sent"><input id="d-tx" placeholder="TXID/Receipt"><button onclick="dep()">NOTIFY ADMIN</button></div></div>
+    
+    <div id="tab4" class="hidden"><div class="card"><h3>Withdraw</h3><select id="w-coin"></select><input type="number" id="w-amt" placeholder="Amount"><input id="w-addr" placeholder="Wallet Address"><button onclick="wit()">SUBMIT REQUEST</button></div></div>
+
+    <div id="tab5" class="hidden"><div class="card"><h3>Guide</h3><p>1. Submit KYC via the banner.<br>2. Deposit funds to your wallet.<br>3. Once Verified, go to "POST AD" to list your coins.<br>4. Buy from the Market by clicking "BUY".</p></div></div>
+</div>
+
+<div id="admin-dash" class="container hidden">
+    <div class="card" style="background:var(--green); color:#000; display:flex; justify-content:space-between;">
+        <b>PROFIT: <span id="a-prof">0.00</span></b>
+        <button onclick="logout()" style="width:auto; padding:2px 10px;">Logout</button>
+    </div>
+    <div class="card"><h3>Tasks (KYC/Deposits)</h3><div id="a-tasks"></div></div>
+    <div class="card"><h3>Wallets/Commission</h3><div id="a-sets"></div><button onclick="addSet()">+ Key</button><button onclick="saveSets()" style="background:var(--gold); color:#000;">SAVE</button></div>
+    <div class="card"><h3>Ad Promotion</h3><div id="a-ads"></div></div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwqT_28e0kw0SxIRX55h9T834cAKfirFSBisFRfitqqxY394U1LiJ7VGHw-dfmkmnzz/exec";
+    let user, settings, allAds;
+
+    window.onload = () => { const s = localStorage.getItem('p2p_session'); if(s){ user=JSON.parse(s); call('login',{email:user.email, pass:user.pass}); } };
+    function tgl(id){ const x=document.getElementById(id); x.type=x.type==="password"?"text":"password"; }
+    function view(v){ ['login','signup','forgot'].forEach(i=>document.getElementById(i+'-box').classList.add('hidden')); document.getElementById(v+'-box').classList.remove('hidden'); }
+    function logout(){ localStorage.removeItem('p2p_session'); location.reload(); }
+
+    async function auth(act){
+        let p = { action: act, email: (document.getElementById('l-email').value || document.getElementById('s-email').value).toLowerCase(), pass: document.getElementById('l-pass').value || document.getElementById('s-pass').value, name: document.getElementById('s-name').value, secQ: document.getElementById('s-q').value, secA: document.getElementById('s-a').value };
+        const r = await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(p)});
+        const d = await r.json();
+        if(d.status==='ok'){ alert("Success! Please Login."); view('login'); }
+        else if(d.status==='merchant'||d.status==='admin'){ user=d.user||{email:p.email}; user.pass=p.pass; localStorage.setItem('p2p_session',JSON.stringify(user)); location.reload(); }
+        else alert(d.msg);
+    }
+
+    async function call(act, extra={}){
+        let p = { action: act, email: user.email, ...extra };
+        const r = await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(p)});
+        const d = await r.json();
+        if(d.status==='merchant'){
+            user=d.user; settings=d.settings; allAds=d.allAds;
+            document.getElementById('auth-ui').classList.add('hidden'); document.getElementById('merchant-dash').classList.remove('hidden');
+            document.getElementById('m-bal').innerText = parseFloat(user.bal).toFixed(2);
+            document.getElementById('m-kyc').innerText = "Status: " + user.kyc;
+            document.getElementById('wa-link').href = "https://wa.me/"+(settings['SUPPORT_PHONE']||"2347030151024").replace(/\+/g,'');
+            // KYC Visibility Logic
+            if(user.kyc === "Not Verified") document.getElementById('kyc-section').classList.remove('hidden');
+            renderMkt(); loadC();
+        } else if(d.status==='admin'){
+            document.getElementById('auth-ui').classList.add('hidden'); document.getElementById('admin-dash').classList.remove('hidden');
+            document.getElementById('a-prof').innerText = parseFloat(d.profit).toFixed(4);
+            renderAdm(d);
+        }
+    }
+
+    function renderMkt(){
+        let sorted = allAds.slice(1).sort((a,b)=>(b[8]==="YES"?1:-1));
+        let h = ""; sorted.forEach(ad=>{
+            h += `<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>${ad[8]==="YES"?'<small style="color:var(--gold)">★ PROMOTED</small><br>':''}<b>${ad[3]}</b><br><small>${ad[1]}</small></div>
+                <button class="buy-btn" style="width:auto; padding:10px 20px;" onclick="trade()">BUY</button>
+            </div>`;
+        });
+        document.getElementById('market-list').innerHTML = h || "No Ads";
+    }
+
+    function renderAdm(d){
+        let t = ""; 
+        d.trans.forEach(r=>{ if(r[5]==="Pending") t += `<div class="card" style="border-left:4px solid var(--gold)">${r[4]}: ${r[1]} (${r[2]})<br><button onclick="call('approveDeposit',{id:'${r[0]}'})">RELEASE</button></div>`; });
+        d.users.forEach(u=>{ if(u[6]==="Pending") t += `<div class="card" style="border-left:4px solid var(--green)">KYC: ${u[4]}<br><small>${u[13]}: ${u[14]}</small><br><button onclick="call('verifyUser',{targetEmail:'${u[0]}'})">VERIFY KYC</button></div>`; });
+        document.getElementById('a-tasks').innerHTML = t || "No pending tasks.";
+        let s = ""; for(let k in d.settings) s += `<div style="display:flex; gap:5px;"><input class="sk" value="${k}"><input class="sv" value="${d.settings[k]}"></div>`;
+        document.getElementById('a-sets').innerHTML = s;
+        let al = ""; d.ads.slice(1).forEach(ad=>{ al += `<div class="card">${ad[1]} - ${ad[3]}<br><button onclick="call('promoteAd',{adId:'${ad[0]}'})">PROMOTE</button></div>`; });
+        document.getElementById('a-ads').innerHTML = al;
+    }
+
+    // MERCHANT CORE FUNCTIONS
+    function trade(){ if(user.kyc!=="Verified") return alert("KYC Required!"); alert("Escrow Initiated!"); }
+    function submitKYC(){ call('submitKYC',{idType:document.getElementById('k-type').value, idNum:document.getElementById('k-num').value}); alert("KYC Submitted!"); document.getElementById('kyc-section').classList.add('hidden'); }
+    function postAd(){ if(user.kyc!=="Verified") return alert("KYC Required!"); call('postAd',{price:document.getElementById('p-rate').value, coin:document.getElementById('p-coin').value}); alert("Ad Published!"); }
+    
+    function loadC(){ 
+        const ds=document.getElementById('c-sel'), ws=document.getElementById('w-coin'), ps=document.getElementById('p-coin'); 
+        ds.innerHTML=""; ws.innerHTML=""; ps.innerHTML="";
+        for(let k in settings) if(!['Commission','SUPPORT_PHONE'].includes(k)){ 
+            const o=`<option>${k}</option>`; ds.innerHTML+=o; ws.innerHTML+=o; ps.innerHTML+=o; 
+        } 
+        updA(); 
+    }
+    function updA(){ document.getElementById('a-box').innerText="Admin Address: "+(settings[document.getElementById('c-sel').value]||"..."); }
+    function dep(){ call('submitDeposit',{amt:document.getElementById('d-amt').value, coin:document.getElementById('c-sel').value, txid:document.getElementById('d-tx').value}); alert("Notified Admin"); }
+    function wit(){ call('submitWithdraw',{amt:document.getElementById('w-amt').value, coin:document.getElementById('w-coin').value, addr:document.getElementById('w-addr').value}); alert("Request Sent"); }
+    async function getQ(){ const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'getSecQuestion',email:document.getElementById('f-email').value})}); const d=await r.json(); if(d.status==='ok'){ document.getElementById('disp-q').innerText=d.question; document.getElementById('f1').classList.add('hidden'); document.getElementById('f2').classList.remove('hidden'); } }
+    async function recov(){ const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'recoverPass',email:document.getElementById('f-email').value, secA:document.getElementById('f-a').value})}); const d=await r.json(); if(d.status==='ok') alert("Pass: " + d.pass); }
+    function addSet(){ const d=document.createElement('div'); d.style.display="flex"; d.style.gap="5px"; d.innerHTML=`<input class="sk" placeholder="Key"><input class="sv" placeholder="Value">`; document.getElementById('a-sets').appendChild(d); }
+    function saveSets(){ let s={}; document.querySelectorAll('.sk').forEach((k,i)=>{ if(k.value) s[k.value]=document.querySelectorAll('.sv')[i].value; }); call('updateAdminSettings',{settings:s}); alert("Saved!"); }
+    function tab(n){ [0,1,2,4,5].forEach(i=>{ if(document.getElementById('tab'+i)) document.getElementById('tab'+i).classList.toggle('hidden', i!==n); if(document.querySelectorAll('.tab-btn')[i]) document.querySelectorAll('.tab-btn')[i].classList.toggle('active', i===n); }); }
+</script>
+</body>
+</html>
